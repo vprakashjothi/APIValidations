@@ -1,0 +1,418 @@
+{
+  "info": {
+    "_postman_id": "dfaa3666-298e-49e3-ab7c-0cc8ea1a77ed",
+    "name": "ValidationTest",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "43783868"
+  },
+  "item": [
+    {
+      "name": "StatusAndHeaders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Test case 1 All Responses:\",function(){\r",
+              "console.log(\"Time Elapsesd:\"+pm.response.responseTime);\r",
+              "pm.expect(pm.response.status).to.eql(\"OK\");\r",
+              "pm.expect(pm.response.code).to.equals(200);\r",
+              "pm.expect(pm.response.code).to.not.eql(201);\r",
+              "pm.expect(pm.response.responseTime).to.be.below(5);\r",
+              "pm.expect(pm.response.responseTime).to.be.not.above(5);\r",
+              "});\r",
+              "pm.test(\"Test case 2 Test Meta Data:\",function(){\r",
+              "pm.expect(pm.request.headers.has(\"Authorization\")).to.be.true;\r",
+              "pm.expect(pm.request.headers.get(\"Authorization\")).to.include(\"Basic\");\r",
+              "pm.expect(pm.request.headers.get(\"Cache-Control\")).to.exist;\r",
+              "pm.expect(pm.request.headers.get(\"Cache-Control\")).includes(\"no-cache\");\r",
+              "pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");\r",
+              "//Useful to verify response is not empty. //content-length is in Bytes\r",
+              "pm.expect(pm.response.headers.has(\"Content-length\")).to.be.true;\r",
+              "pm.expect(pm.response.headers.has(\"Connections\")).to.be.false;\r",
+              "console.log(pm.response.headers.get(\"Content-Type\")+\"\\n\"+pm.response.headers.get(\"Content-length\")+\"\\n\"+pm.request.headers.get(\"Authorization\"));\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "Prakash@25",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "prakash",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/company/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "company",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "KeyObjectValidations",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Test case 3: \",function(){\r",
+              "pm.expect(pm.response.json().MNC).to.be.oneOf([\"Big4\",\"Big3\"]);\r",
+              "const resj=pm.response.json();\r",
+              "pm.expect(resj).to.have.property(\"MNC\");\r",
+              "pm.expect(resj).to.have.property(\"Certifications\");\r",
+              "pm.expect(resj.MNC).to.include(\"Big4\");\r",
+              "pm.expect(resj.Certifications).to.be.eql([\"WhiteBelt\",\"Azzure\"]);\r",
+              "pm.expect(resj.Stream).to.include(\"Testing\");\r",
+              "pm.expect(resj).to.have.any.keys(\"Stream\",\"New\");\r",
+              "pm.expect(resj).to.not.have.any.keys(\"Course\",\"New\");\r",
+              "//pm.expect(resj).to.have.all.keys(\"MNC\",\"Certifications\");  // Error on O/P as all keys are not there\r",
+              "pm.expect(resj).to.have.all.keys(\"MNC\",\"Certifications\",\"Stream\");\r",
+              "pm.expect(resj).to.have.property(\"MNC\");\r",
+              "//-- Value type Assertions --\r",
+              "pm.expect(resj).to.be.a('object');\r",
+              "pm.expect(resj.MNC).to.be.an('string');\r",
+              "pm.expect(resj.MNC).to.not.be.a('number');\r",
+              "pm.expect(resj.Certifications).to.be.a('Array');\r",
+              "pm.expect(resj.MNC).to.not.be.undefined;\r",
+              "pm.expect(resj.Certifications).to.not.be.null;\r",
+              "// -- Assert response value against variable\r",
+              "// -- create variable in Environment and set active\r",
+              "const environmentVar=pm.environment.get(\"MNC\");\r",
+              "pm.expect(resj.MNC).to.eql(environmentVar);\r",
+              "\r",
+              "\r",
+              "});\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/Domains",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "Domains"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ListValidations",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"List Assertions\",function(){\r",
+              "const resj=pm.response.json();\r",
+              "pm.expect(resj.Employees.length).to.eql(2);\r",
+              "pm.expect(resj.Employees[0].EmployeeName).to.eql(\"Jothi Prakash\");\r",
+              "const employeeDetails = resj.Employees.find\r",
+              "      (m => m.Designation === \"Test Engineer\");\r",
+              "pm.expect(employeeDetails).to.be.a(\"object\");\r",
+              "pm.expect(employeeDetails.EmployeeID).to.be.eql(25871);\r",
+              "pm.expect(employeeDetails.Skills).to.include(\"Java Selenium\");\r",
+              "pm.expect(employeeDetails.Skills).to.have.members([\"Java Selenium\",\"API Automation\"]);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/company/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "company",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Session&CookiePost",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Cookie isLoggedIn is present\", () => {\r",
+              "  pm.expect(pm.cookies.has('isLoggedIn')).to.be.true;\r",
+              "  pm.expect(pm.cookies.get('isLoggedIn')).to.be.equal('true');\r",
+              "  pm.expect(pm.cookies.has('sessionId')).to.be.true;\r",
+              "  console.log(pm.cookies.get('sessionId'));\r",
+              "  //Store the session id in environment variable in postman\r",
+              "  let sessionId = pm.cookies.get(\"sessionId\");\r",
+              "  pm.environment.set(\"sessionId\",sessionId);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"admin2\",\r\n  \"password\": \"12345\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "AccessSessionAfterLogin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Profile should be accessible if logged in\", function () {\r",
+              "    if(pm.response.code === 200){\r",
+              "        const jsonData = pm.response.json();\r",
+              "        pm.expect(jsonData).to.have.property(\"username\");\r",
+              "        console.log(\"Profile logged in\");\r",
+              "    } else {\r",
+              "        pm.expect(pm.response.code).to.eql(401);\r",
+              "        console.log(\"Profile is not accessible\");\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.test(\"Auto Adding session id in header\",()=>{\r",
+              "    let sessionId=pm.environment.get(\"sessionId\");\r",
+              "    pm.request.headers.add({\r",
+              "    key: \"Cookie\",\r",
+              "    value: \"sessionId=\"+sessionId\r",
+              "});\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/profile",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DeleteSession&Cookies",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Cookies cleared after logout\", function () {\r",
+              "    pm.expect(pm.cookies.has('isLoggedIn')).to.be.true;\r",
+              "    pm.expect(pm.cookies.get('isLoggedIn')).to.be.eql('false');\r",
+              "    pm.expect(pm.cookies.has('sessionId')).to.be.false;\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/logout/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "logout",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "AccessSessionAfterLogout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Profile should not be accessible if logged out\", function () {\r",
+              "    if(pm.response.code === 200){\r",
+              "        const jsonData = pm.response.json();\r",
+              "        pm.expect(jsonData).to.have.property(\"username\");\r",
+              "    } else {\r",
+              "        pm.expect(pm.response.code).to.eql(401);\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/profile",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
